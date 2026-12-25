@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Box Shadow Maker — layered CSS shadows</title>
+<meta name="description" content="Design layered CSS box shadows with live preview: offset, blur, spread, colour, opacity and inset. Smooth-shadow generator, presets, import, and copy CSS or a Tailwind class.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Box Shadow Maker</h1><p>Soft, layered CSS shadows with a live preview</p></header>
+<main>
+<section class="card">
+  <div class="stage" id="stage"><div class="box" id="box">Preview</div></div>
+  <div class="row">
+    <label class="field">Page<input id="pageBg" type="color" value="#eef3f8"></label>
+    <label class="field">Box<input id="boxBg" type="color" value="#ffffff"></label>
+    <label class="field">Corner radius <input id="radius" type="range" min="0" max="64" value="16"></label>
+  </div>
+</section>
+<section class="card">
+  <h2>Layers</h2>
+  <div class="layers" id="layers"></div>
+  <div class="row"><button id="add" type="button">+ Add layer</button></div>
+</section>
+<section class="card">
+  <h2>Smooth shadow generator</h2>
+  <div class="row">
+    <label class="field">Layers <input id="sN" type="range" min="2" max="8" value="5"></label>
+    <label class="field">Distance <input id="sD" type="range" min="2" max="80" value="32"></label>
+    <label class="field">Blur <input id="sB" type="range" min="2" max="120" value="48"></label>
+    <label class="field">Strength <input id="sA" type="range" min="0.05" max="0.8" step="0.01" value="0.25"></label>
+    <label class="field">Colour<input id="sC" type="color" value="#0b1f33"></label>
+    <button class="primary" id="smooth" type="button">Generate</button>
+  </div>
+</section>
+<section class="card">
+  <h2>Presets</h2><div class="presets" id="presets"></div>
+  <label class="field">Paste a box-shadow to edit<input id="import" placeholder="0 10px 30px rgba(0,0,0,.2), inset 0 1px 0 #fff"></label>
+</section>
+<section class="card">
+  <h2>CSS</h2><pre id="css"></pre><button class="primary" id="copyCss" type="button">Copy CSS</button>
+  <h3>Tailwind class</h3><pre id="tw"></pre><button id="copyTw" type="button">Copy class</button>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/box-shadow-maker">Source on GitHub</a> · MIT</footer>
+<script src="shadow.js"></script><script src="app.js"></script>
+</body></html>

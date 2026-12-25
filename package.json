@@ -1,0 +1,1 @@
+{ "name": "box-shadow-maker", "version": "1.0.0", "private": true, "description": "Layered CSS box-shadow designer with smooth shadows, presets and import", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }
