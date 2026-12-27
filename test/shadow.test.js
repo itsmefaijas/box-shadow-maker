@@ -24,3 +24,23 @@ test('smooth shadow', () => {
   assert.equal(s.length, 5); assert.equal(s[4].y, 40); assert.equal(s[4].blur, 60);
   assert.ok(s[0].y < s[1].y && s[0].alpha > s[4].alpha);
 });
+
+test('text shadow, drop shadow', () => {
+  const l = [{ x: 0, y: 4, blur: 12, spread: 2, color: '#000000', alpha: 0.3 }, { x: 0, y: 0, blur: 0, spread: 1, color: '#ffffff', alpha: 1, inset: true }];
+  assert.equal(S.toTextCss(l), '0 4px 12px rgba(0, 0, 0, 0.3)');
+  assert.equal(S.toDropShadow(l), 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3))');
+  assert.equal(S.toTextCss([]), 'none');
+});
+
+test('light direction, elevations, hover, share', () => {
+  const lit = S.fromLight([{ x: 0, y: 10, blur: 20, spread: 0, color: '#000000', alpha: 0.2 }], 90); // light from the right: shadow goes left
+  assert.deepEqual([lit[0].x, lit[0].y], [-10, 0]);
+  assert.deepEqual([S.fromLight([{ x: 3, y: 4 }], 0)[0].x, S.fromLight([{ x: 3, y: 4 }], 0)[0].y], [0, 5]);
+  const e = S.elevations({ distance: 24, blur: 36, alpha: 0.2 });
+  assert.deepEqual((e.match(/--shadow-(\w+):/g) || []).map(x => x.slice(9, -1)), ['sm', 'md', 'lg', 'xl', '2xl']);
+  const base = [{ x: 0, y: 4, blur: 10, spread: 0, color: '#000000', alpha: 0.2 }];
+  assert.deepEqual(S.lift(base, 2)[0], { x: 0, y: 8, blur: 20, spread: 0, color: '#000000', alpha: 0.23 });
+  assert.match(S.hoverCss(base, S.lift(base)), /\.card:hover \{\n  box-shadow: 0 6\.4px 16px 0 rgba\(0, 0, 0, 0\.23\);/);
+  assert.equal(S.toCss(S.unpack('#' + S.pack(base))), S.toCss(base));
+  assert.equal(S.unpack('#%3Cscript%3E'), null);
+});

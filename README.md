@@ -11,6 +11,11 @@ Design layered CSS `box-shadow` values with a live preview and copy the code. St
 - Presets: soft card, Material, floating, glow, inset well, neumorphic, hard offset
 - Paste any `box-shadow` value (with `rgba()`, hex, named colours, `inset`) to edit it
 - Change page and box colours and corner radius to test the look
+- Light direction dial: every layer's shadow turns away from the light
+- Preview on a box, on text (`text-shadow`) or on an icon (`filter: drop-shadow`, which follows transparent shapes)
+- Hover state: a lifted version of your shadow, with ready card CSS and a smooth transition
+- Five sizes (sm to 2xl) as CSS variables for a design system
+- Share link
 - Copy CSS or a Tailwind arbitrary class like `shadow-[0_1px_2px_0_rgba(0,0,0,0.5)]`
 
 ## Use it in code

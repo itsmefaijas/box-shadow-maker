@@ -3,6 +3,7 @@
   var S = window.Shadow, $ = function (id) { return document.getElementById(id); }, KEY = 'box-shadow-v1';
   var layers = JSON.parse(JSON.stringify(S.PRESETS['Soft card'])).map(function (l) { l.inset = !!l.inset; return l; });
   try { var s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s)) layers = s; } catch (e) {}
+  var shared = location.hash.length > 1 ? S.unpack(location.hash) : null; if (shared && shared.length) layers = shared;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   var FIELDS = [['x', 'X', -100, 100, 1], ['y', 'Y', -100, 100, 1], ['blur', 'Blur', 0, 200, 1], ['spread', 'Spread', -100, 100, 1], ['alpha', 'Opacity', 0, 1, 0.01]];
   function drawLayers() {
@@ -26,15 +27,25 @@
   function update(redraw) {
     try { localStorage.setItem(KEY, JSON.stringify(layers)); } catch (e) {}
     if (redraw) drawLayers();
-    var css = S.toCss(layers);
-    $('box').style.boxShadow = css; $('box').style.background = $('boxBg').value; $('box').style.borderRadius = $('radius').value + 'px'; $('stage').style.background = $('pageBg').value;
+    var css = S.toCss(layers), mode = $('mode').value, shown = $('hoverPrev').checked ? S.lift(layers) : layers;
+    $('box').hidden = mode !== 'box'; $('txt').hidden = mode !== 'text'; $('icon').hidden = mode !== 'icon';
+    $('txt').style.textShadow = S.toTextCss(shown); $('icon').style.filter = S.toDropShadow(shown);
+    $('box').style.boxShadow = S.toCss(shown); $('box').style.background = $('boxBg').value; $('box').style.borderRadius = $('radius').value + 'px'; $('stage').style.background = $('pageBg').value;
     $('css').textContent = 'box-shadow: ' + css + ';'; $('tw').textContent = S.tailwind(layers);
+    var ex = $('extra').value;
+    $('extraOut').textContent = ex === 'text' ? 'text-shadow: ' + S.toTextCss(layers) + ';' : ex === 'drop' ? 'filter: ' + S.toDropShadow(layers) + ';' : ex === 'hover' ? S.hoverCss(layers, S.lift(layers)) : S.elevations({ distance: 24, blur: 36, alpha: 0.22, color: (layers[0] && layers[0].color) || '#0b1f33' });
   }
   $('add').onclick = function () { layers.push({ x: 0, y: 6, blur: 16, spread: 0, color: '#000000', alpha: 0.15, inset: false }); update(true); };
   $('smooth').onclick = function () { layers = S.smooth({ layers: +$('sN').value, distance: +$('sD').value, blur: +$('sB').value, alpha: +$('sA').value, color: $('sC').value }); update(true); };
   Object.keys(S.PRESETS).forEach(function (name) { var b = el('button', null, name); b.type = 'button'; b.onclick = function () { layers = JSON.parse(JSON.stringify(S.PRESETS[name])).map(function (l) { l.inset = !!l.inset; return l; }); if (name === 'Neumorphic') { $('pageBg').value = '#e0e5ec'; $('boxBg').value = '#e0e5ec'; } update(true); }; $('presets').appendChild(b); });
   $('import').addEventListener('change', function () { layers = S.parse($('import').value); update(true); });
-  ['pageBg', 'boxBg', 'radius'].forEach(function (k) { $(k).addEventListener('input', function () { update(); }); });
+  ['pageBg', 'boxBg', 'radius', 'mode', 'hoverPrev', 'extra'].forEach(function (k) { $(k).addEventListener('input', function () { update(); }); $(k).addEventListener('change', function () { update(); }); });
+  $('light').addEventListener('input', function () {
+    var a = Number($('light').value), dirs = ['above', 'upper right', 'the right', 'lower right', 'below', 'lower left', 'the left', 'upper left'];
+    $('lightVal').textContent = dirs[Math.round(a / 45) % 8]; layers = S.fromLight(layers, a); update(true);
+  });
+  $('copyExtra').onclick = function () { copy('extraOut'); };
+  $('share').onclick = function () { var url = location.href.split('#')[0] + '#' + S.pack(layers); if (navigator.clipboard) navigator.clipboard.writeText(url); };
   function copy(id) { if (navigator.clipboard) navigator.clipboard.writeText($(id).textContent); }
   $('copyCss').onclick = function () { copy('css'); }; $('copyTw').onclick = function () { copy('tw'); };
   update(true);

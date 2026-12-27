@@ -53,5 +53,34 @@
     'Neumorphic': [{ x: 8, y: 8, blur: 16, spread: 0, color: '#a3b1c6', alpha: 0.7 }, { x: -8, y: -8, blur: 16, spread: 0, color: '#ffffff', alpha: 0.9 }],
     'Hard offset': [{ x: 6, y: 6, blur: 0, spread: 0, color: '#0b1f33', alpha: 1 }]
   };
-  return { toCss: toCss, tailwind: tailwind, parse: parse, smooth: smooth, rgba: rgba, PRESETS: PRESETS };
+
+  /** text-shadow value: no spread or inset. */
+  function toTextCss(layers) { var l = layers.filter(function (x) { return !x.inset; }); return l.length ? l.map(function (x) { return px(x.x) + ' ' + px(x.y) + ' ' + px(x.blur) + ' ' + rgba(x.color, x.alpha); }).join(', ') : 'none'; }
+  /** filter: drop-shadow() chain, which follows the shape of transparent PNGs and SVG icons. */
+  function toDropShadow(layers) { var l = layers.filter(function (x) { return !x.inset; }); return l.length ? l.map(function (x) { return 'drop-shadow(' + px(x.x) + ' ' + px(x.y) + ' ' + px(x.blur / 2) + ' ' + rgba(x.color, x.alpha) + ')'; }).join(' ') : 'none'; }
+  /** Move the light: keep each layer's distance, point every shadow away from the light at `angle` degrees (0 = light above). */
+  function fromLight(layers, angle) {
+    var a = (Number(angle) || 0) * Math.PI / 180;
+    return layers.map(function (l) {
+      var d = Math.sqrt(l.x * l.x + l.y * l.y), r = function (v) { return Math.round(v * 100) / 100 + 0; };
+      return Object.assign({}, l, { x: r(-Math.sin(a) * d), y: r(Math.cos(a) * d) });
+    });
+  }
+  /** Five shadow sizes for a design system, as CSS variables. */
+  function elevations(o) {
+    var names = ['sm', 'md', 'lg', 'xl', '2xl'], mult = [0.25, 0.5, 1, 1.6, 2.4], color = o.color || '#000000';
+    var lines = names.map(function (n, i) { return '  --shadow-' + n + ': ' + toCss(smooth({ layers: Math.max(2, Math.round((o.layers || 4) * (0.6 + i * 0.15))), distance: (o.distance || 24) * mult[i], blur: (o.blur || 36) * mult[i], alpha: o.alpha || 0.2, color: color })) + ';'; });
+    return ':root {\n' + lines.join('\n') + '\n}';
+  }
+  /** CSS with a stronger shadow on hover and a smooth change. */
+  function hoverCss(base, hover, selector) {
+    var sel = selector || '.card';
+    return sel + ' {\n  box-shadow: ' + toCss(base) + ';\n  transition: box-shadow .25s ease, transform .25s ease;\n}\n' + sel + ':hover {\n  box-shadow: ' + toCss(hover) + ';\n  transform: translateY(-2px);\n}';
+  }
+  /** A bigger, softer version of the same shadow, for hover. */
+  function lift(layers, k) { k = k || 1.6; return layers.map(function (l) { return l.inset ? l : Object.assign({}, l, { y: Math.round(l.y * k * 100) / 100, blur: Math.round(l.blur * k * 100) / 100, alpha: Math.min(1, Math.round(l.alpha * 1.15 * 1000) / 1000) }); }); }
+  function pack(layers) { return encodeURIComponent(toCss(layers)); }
+  function unpack(h) { try { var s = decodeURIComponent(String(h).replace(/^#/, '')); return /^[\w\s#().,%\-]+$/.test(s) ? parse(s) : null; } catch (e) { return null; } }
+
+  return { toTextCss: toTextCss, toDropShadow: toDropShadow, fromLight: fromLight, elevations: elevations, hoverCss: hoverCss, lift: lift, pack: pack, unpack: unpack, toCss: toCss, tailwind: tailwind, parse: parse, smooth: smooth, rgba: rgba, PRESETS: PRESETS };
 });

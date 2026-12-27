@@ -99,3 +99,7 @@ footer a{color:var(--blue);font-weight:600}
 .layer .row label{font-size:.8rem}.layer input[type=range]{width:7rem}
 pre{white-space:pre-wrap;word-break:break-all;background:rgba(127,127,127,.08);padding:.6rem;border-radius:.4rem;font-size:.85rem}
 .presets{display:flex;flex-wrap:wrap;gap:.5rem}
+
+/* v3 features */
+.stage .txt { font-size: clamp(3rem, 10vw, 6rem); font-weight: 800; color: #1e9fe6; }
+#extraOut { white-space: pre-wrap; }
